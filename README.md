@@ -1,46 +1,48 @@
-# Getting Started with Create React App
+# Verdant Protocols
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+An ecological restoration strategy game built with **React**, **TypeScript**, **HTML5 Canvas**, and synthesized **Web Audio**. Scrub toxic wastelands, diffuse moisture from natural water sources, foster living food chains, and unlock persistent restoration protocols across three distinct sectors.
 
-## Available Scripts
+## Features
 
-In the project directory, you can run:
+- **3 Distinct Sectors with Per-Map Procedural Soundtracks**
+  1. **River Valley** (*Pastoral Valley*) — Restore a polluted river corridor (`3,500` Biodiversity, `≤15%` Toxicity, `180s`).
+  2. **Arid Wasteland** (*Sunlit Dunes*) — Connect scarce desert oases while weathering heatwaves (`4,500` Biodiversity, `≤10%` Toxicity, `160s`).
+  3. **Toxic Archipelago** (*Verdant Mire*) — Bridge fractured wetland islets and purge dense toxic pools (`5,500` Biodiversity, `≤5%` Toxicity, `150s`).
+- **Living Cellular Ecosystem**
+  - **Moisture Diffusion**: Water and wetlands continuously radiate moisture outward, and scrubbing mists dry soil so droughts stay tense without soft-locking.
+  - **Fauna Roles**:
+    - 🐇 **Rabbits** graze on grass/forest and spread grass seeds onto nearby barren soil.
+    - 🐝 **Bees** pollinate barren land into grass and accelerate grass-to-forest growth.
+    - 🐺 **Wolves** hunt overpopulated rabbits to maintain ecological balance.
+- **Persistent 3-Tier Research Lab**
+  - Earn Biomass (`🧬`) from biodiversity and invest in upgrades that persist across retries and browser sessions via `localStorage`:
+    - *Tier 1*: **High-Pressure Nozzle** (`45`), **Wide-Angle Spray** (`110`)
+    - *Tier 2*: **Reserve Tank** (`220`), **Solar Capacitor** (`380`)
+    - *Tier 3*: **Industrial Sprayer** (`650`), **Bio-Seed Injection** (`950`)
+- **Tactile Visuals & Audio**
+  - Live brush-radius indicator, water mist & purification particles, animated water shimmer, canopy trees, smooth animal gliding, and independent **BGM** / **SFX** mute toggles.
 
-### `npm start`
+## Controls
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+| Input | Action |
+| --- | --- |
+| **Click / Touch & Drag** | Scrub toxic waste & mist barren soil |
+| **`Space` / `P`** | Pause / Resume simulation |
+| **`M`** | Toggle BGM mute |
+| **Top HUD Bar** | Pause, Restart Sector, BGM Mute, SFX Mute, Reset Save |
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## Development Scripts
 
-### `npm test`
+```bash
+# Install dependencies
+npm install
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+# Run development server (http://localhost:3000)
+npm start
 
-### `npm run build`
+# Run unit & UI test suite
+npm test
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+# Build optimized production bundle
+npm run build
+```

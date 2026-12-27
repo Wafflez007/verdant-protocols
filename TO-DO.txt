@@ -1,18 +1,12 @@
-DONE 
-- BGM
-- timer
-- spray sound
-- custom cursor
-- random event
-- spray cooldown
-- add new tech
-- objective
-
-ONGOING
-- satu map satu music 
-- mute button 
-- biomass degress speed
-- tech price reorder the op one make expensive
-- biodivercity kaish kurang each map
-
-
+DONE
+- BGM (3 unique procedural soundtracks: River Valley, Arid Wasteland, Toxic Archipelago)
+- Mute buttons (separate BGM & SFX toggles + keyboard shortcut M)
+- Timer & Pause/Resume/Restart controls
+- Spray sound + tech/event/game-over/empty-energy SFX
+- Custom live brush radius indicator & spray/purification particles
+- Random events (Toxic Spill & Heatwave) with moisture diffusion recovery
+- Spray energy & delta-time normalized scrubbing (60Hz/144Hz consistent)
+- Reordered & rebalanced 3-tier Tech Tree with localStorage persistence
+- Lowered & balanced biodiversity / toxicity objectives across 3 maps
+- Legend-accurate fauna AI (Rabbits spread seeds, Bees boost forest growth, Wolves balance rabbits)
+- Touch / Pointer support & responsive HUD layout

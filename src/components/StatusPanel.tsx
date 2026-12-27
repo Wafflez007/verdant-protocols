@@ -1,68 +1,78 @@
 import React, { useEffect, useState } from "react";
 import { calculateMetrics, Metrics } from "../game/metrics";
 import { gameState } from "../game/gameState";
-import { currentEventMessage } from "../game/simulation";
-import { hasTech } from "../game/research";
+import { getMaxEnergy } from "../game/research";
 import { LEVELS } from "../game/levels";
 
 export default function StatusPanel() {
-  const [metrics, setMetrics] = useState<Metrics | null>(null);
-  
-  const maxEnergy = hasTech("capacity_1") ? 200 : 100;
-  const energyPercent = (gameState.sprayEnergy / maxEnergy) * 100;
-  const currentLevel = LEVELS[gameState.currentLevelIndex];
+  const [metrics, setMetrics] = useState<Metrics | null>(() => calculateMetrics());
+
+  const maxEnergy = getMaxEnergy();
+  const energyPercent = Math.min(100, (gameState.sprayEnergy / maxEnergy) * 100);
+  const currentLevel = LEVELS[gameState.currentLevelIndex] || LEVELS[0];
 
   useEffect(() => {
     const interval = setInterval(() => {
       setMetrics(calculateMetrics());
-    }, 250);
+    }, 200);
     return () => clearInterval(interval);
   }, []);
 
   if (!metrics) return null;
 
-  // Status Logic
   let statusMessage = "OPTIMAL";
-  let statusColor = "#10b981"; // Emerald
+  let statusColor = "#10b981";
   let isCritical = false;
 
-  if (metrics.pollutionPercent > 80) {
-    statusMessage = "CRITICAL FAIL";
+  if (metrics.pollutionPercent > 75) {
+    statusMessage = "CRITICAL";
     statusColor = "#ef4444";
     isCritical = true;
-  } else if (metrics.pollutionPercent > 40) {
+  } else if (metrics.pollutionPercent > 35) {
     statusMessage = "UNSTABLE";
     statusColor = "#f59e0b";
   }
 
-  // Goals
   const bioGoal = currentLevel.goals.biodiversity;
   const pollGoal = currentLevel.goals.pollution;
   const bioProgress = Math.min(100, (metrics.biodiversityScore / bioGoal) * 100);
+  const bioMet = metrics.biodiversityScore >= bioGoal;
+  const pollMet = metrics.pollutionPercent <= pollGoal;
+
+  let rabbits = 0;
+  let bees = 0;
+  let wolves = 0;
+  for (const a of gameState.animals) {
+    if (a.type === "herbivore") rabbits++;
+    else if (a.type === "pollinator") bees++;
+    else if (a.type === "carnivore") wolves++;
+  }
+
+  const activeEvent = gameState.activeEvent;
 
   return (
     <div style={styles.container}>
-      
-      {/* --- SECTION 1: SYSTEM VITALS --- */}
       <div style={styles.sectionHeader}>SYSTEM VITALS</div>
-      
-      {/* Warning Flash */}
+
       {isCritical && <div style={styles.criticalOverlay} />}
 
       <div style={styles.vitalsRow}>
-        {/* TIMER */}
         <div style={styles.vitalBox}>
           <span style={styles.vitalLabel}>T-MINUS</span>
-          <span style={{...styles.vitalValue, color: gameState.timeRemaining < 30 ? "#ef4444" : "#f3f4f6"}}>
-             {Math.floor(gameState.timeRemaining / 60)}:
-             {(gameState.timeRemaining % 60).toString().padStart(2, '0')}
+          <span
+            style={{
+              ...styles.vitalValue,
+              color: gameState.timeRemaining < 30 ? "#ef4444" : "#f3f4f6",
+            }}
+          >
+            {Math.floor(gameState.timeRemaining / 60)}:
+            {(gameState.timeRemaining % 60).toString().padStart(2, "0")}
           </span>
         </div>
 
-        {/* STATUS */}
-        <div style={{...styles.vitalBox, borderColor: statusColor}}>
-          <span style={{...styles.vitalLabel, color: statusColor}}>INTEGRITY</span>
-          <span style={{...styles.vitalValue, color: statusColor, fontSize: "0.8rem"}}>
+        <div style={{ ...styles.vitalBox, borderColor: statusColor }}>
+          <span style={{ ...styles.vitalLabel, color: statusColor }}>INTEGRITY</span>
+          <span style={{ ...styles.vitalValue, color: statusColor, fontSize: "0.85rem" }}>
             {statusMessage}
           </span>
         </div>
@@ -72,132 +82,168 @@ export default function StatusPanel() {
       <div style={styles.energyWrapper}>
         <div style={styles.barLabelRow}>
           <span>SCRUBBER ENERGY</span>
-          <span>{Math.floor(gameState.sprayEnergy)}/{maxEnergy}</span>
+          <span>
+            {Math.floor(gameState.sprayEnergy)}/{maxEnergy}
+          </span>
         </div>
         <div style={styles.barTrack}>
-          <div style={{
-            ...styles.barFill, 
-            width: `${energyPercent}%`,
-            backgroundColor: gameState.sprayEnergy < 20 ? "#ef4444" : "#3b82f6"
-          }} />
+          <div
+            style={{
+              ...styles.barFill,
+              width: `${energyPercent}%`,
+              backgroundColor: gameState.sprayEnergy < 20 ? "#ef4444" : "#38bdf8",
+            }}
+          />
         </div>
       </div>
 
-      {currentEventMessage && (
-        <div style={styles.eventToast}>{currentEventMessage}</div>
+      {/* FAUNA & INCOME SNAPSHOT */}
+      <div style={styles.faunaRow}>
+        <span title="Rabbits (Seed spreaders)">🐇 {rabbits}</span>
+        <span title="Bees (Pollinators)">🐝 {bees}</span>
+        <span title="Wolves (Predators)">🐺 {wolves}</span>
+        <span style={styles.rateTag} title="Biomass income per second">
+          +{gameState.biomassPerSecond} 🧬/s
+        </span>
+      </div>
+
+      {activeEvent && (
+        <div
+          style={{
+            ...styles.eventToast,
+            backgroundColor: activeEvent.type === "toxic" ? "#7f1d1d" : "#78350f",
+            borderColor: activeEvent.type === "toxic" ? "#ef4444" : "#f59e0b",
+            color: activeEvent.type === "toxic" ? "#fca5a5" : "#fde68a",
+          }}
+        >
+          {activeEvent.message}
+        </div>
       )}
 
       <div style={styles.divider} />
 
-      {/* --- SECTION 2: MISSION METRICS --- */}
       <div style={styles.sectionHeader}>MISSION: {currentLevel.name.toUpperCase()}</div>
 
       {/* BIODIVERSITY GOAL */}
       <div style={styles.goalContainer}>
         <div style={styles.goalInfo}>
-          <span style={styles.goalTitle}>Biodiversity</span>
-          <span style={styles.goalValue}>{metrics.biodiversityScore} / {bioGoal}</span>
+          <span style={styles.goalTitle}>
+            {bioMet ? "✓ " : ""}Biodiversity
+          </span>
+          <span style={{ ...styles.goalValue, color: bioMet ? "#10b981" : "#9ca3af" }}>
+            {metrics.biodiversityScore} / {bioGoal}
+          </span>
         </div>
         <div style={styles.barTrack}>
-          <div style={{
-            ...styles.barFill, 
-            width: `${bioProgress}%`,
-            backgroundColor: metrics.biodiversityScore >= bioGoal ? "#10b981" : "#8b5cf6" // Purple to Green
-          }} />
+          <div
+            style={{
+              ...styles.barFill,
+              width: `${bioProgress}%`,
+              backgroundColor: bioMet ? "#10b981" : "#8b5cf6",
+            }}
+          />
         </div>
       </div>
 
       {/* POLLUTION GOAL */}
-      <div style={styles.goalContainer}>
+      <div style={styles.goalContainerLast}>
         <div style={styles.goalInfo}>
-          <span style={styles.goalTitle}>Toxicity Levels</span>
-          <span style={{
-             ...styles.goalValue, 
-             color: metrics.pollutionPercent > pollGoal ? "#ef4444" : "#10b981"
-          }}>
-            {metrics.pollutionPercent}% (Target: &lt;{pollGoal}%)
+          <span style={styles.goalTitle}>
+            {pollMet ? "✓ " : ""}Toxicity
+          </span>
+          <span
+            style={{
+              ...styles.goalValue,
+              color: pollMet ? "#10b981" : "#ef4444",
+            }}
+          >
+            {metrics.pollutionPercent}% (Target: ≤{pollGoal}%)
           </span>
         </div>
         <div style={styles.barTrack}>
-          <div style={{
-            ...styles.barFill, 
-            width: `${Math.min(100, metrics.pollutionPercent)}%`,
-            backgroundColor: metrics.pollutionPercent > pollGoal ? "#ef4444" : "#10b981"
-          }} />
+          <div
+            style={{
+              ...styles.barFill,
+              width: `${Math.min(100, metrics.pollutionPercent)}%`,
+              backgroundColor: pollMet ? "#10b981" : "#ef4444",
+            }}
+          />
         </div>
       </div>
-
     </div>
   );
 }
 
 const styles: Record<string, React.CSSProperties> = {
   container: {
-    position: "absolute",
-    top: "20px",
-    right: "20px",
-    width: "280px",
-    backgroundColor: "rgba(17, 24, 39, 0.9)", // Increased opacity
+    position: "relative",
+    width: "100%",
+    flexShrink: 0,
+    backgroundColor: "rgba(17, 24, 39, 0.92)",
     backdropFilter: "blur(12px)",
-    border: "1px solid #374151",
-    borderRadius: "8px",
-    padding: "16px",
-    fontFamily: "'Inter', monospace", // Monospace for numbers
-    zIndex: 90,
-    boxShadow: "0 10px 15px -3px rgba(0, 0, 0, 0.5)",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: "#374151",
+    borderRadius: "10px",
+    padding: "13px 14px",
+    fontFamily: "'Inter', system-ui, sans-serif",
+    boxShadow: "0 10px 20px -3px rgba(0, 0, 0, 0.55)",
+    boxSizing: "border-box",
   },
   criticalOverlay: {
     position: "absolute",
     inset: 0,
-    borderRadius: "8px",
+    borderRadius: "10px",
     border: "2px solid #ef4444",
     animation: "pulse-red 1s infinite",
     pointerEvents: "none",
   },
   sectionHeader: {
-    fontSize: "0.65rem",
+    fontSize: "0.62rem",
     textTransform: "uppercase",
-    letterSpacing: "2px",
-    color: "#6b7280",
-    marginBottom: "10px",
+    letterSpacing: "1.8px",
+    color: "#9ca3af",
+    marginBottom: "8px",
     fontWeight: "bold",
   },
   vitalsRow: {
     display: "grid",
     gridTemplateColumns: "1fr 1fr",
-    gap: "10px",
-    marginBottom: "16px",
+    gap: "8px",
+    marginBottom: "10px",
   },
   vitalBox: {
-    backgroundColor: "rgba(0,0,0,0.3)",
-    border: "1px solid #374151",
-    padding: "8px",
+    backgroundColor: "rgba(0,0,0,0.35)",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: "#374151",
+    padding: "6px",
     borderRadius: "6px",
     display: "flex",
     flexDirection: "column",
     alignItems: "center",
   },
   vitalLabel: {
-    fontSize: "0.55rem",
+    fontSize: "0.54rem",
     color: "#9ca3af",
     letterSpacing: "1px",
-    marginBottom: "4px",
+    marginBottom: "2px",
   },
   vitalValue: {
     fontFamily: "'Courier New', monospace",
     fontWeight: "bold",
-    fontSize: "1.1rem",
+    fontSize: "1rem",
   },
   energyWrapper: {
-    marginBottom: "10px",
+    marginBottom: "9px",
   },
   barLabelRow: {
     display: "flex",
     justifyContent: "space-between",
-    fontSize: "0.7rem",
+    fontSize: "0.66rem",
     color: "#d1d5db",
     marginBottom: "4px",
-    fontWeight: "500",
+    fontWeight: "600",
   },
   barTrack: {
     height: "6px",
@@ -208,15 +254,34 @@ const styles: Record<string, React.CSSProperties> = {
   barFill: {
     height: "100%",
     borderRadius: "3px",
-    transition: "width 0.3s ease-out, background-color 0.3s",
+    transition: "width 0.25s ease-out, background-color 0.25s",
+  },
+  faunaRow: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    fontSize: "0.72rem",
+    color: "#d1d5db",
+    backgroundColor: "rgba(0,0,0,0.28)",
+    padding: "5px 8px",
+    borderRadius: "6px",
+    border: "1px solid rgba(55, 65, 81, 0.7)",
+  },
+  rateTag: {
+    color: "#34d399",
+    fontWeight: "700",
+    fontFamily: "'Courier New', monospace",
   },
   divider: {
     height: "1px",
     backgroundColor: "#374151",
-    margin: "16px 0",
+    margin: "10px 0",
   },
   goalContainer: {
-    marginBottom: "12px",
+    marginBottom: "8px",
+  },
+  goalContainerLast: {
+    marginBottom: 0,
   },
   goalInfo: {
     display: "flex",
@@ -225,25 +290,24 @@ const styles: Record<string, React.CSSProperties> = {
     marginBottom: "4px",
   },
   goalTitle: {
-    fontSize: "0.75rem",
+    fontSize: "0.73rem",
     color: "#e5e7eb",
-    fontWeight: "500",
+    fontWeight: "600",
   },
   goalValue: {
-    fontSize: "0.7rem",
-    color: "#9ca3af",
+    fontSize: "0.68rem",
     fontFamily: "'Courier New', monospace",
   },
   eventToast: {
-    marginTop: "12px",
-    backgroundColor: "#7f1d1d", // Dark red bg
-    color: "#fca5a5", // Light red text
-    border: "1px solid #ef4444",
-    padding: "8px",
-    borderRadius: "4px",
-    fontSize: "0.75rem",
+    marginTop: "8px",
+    borderWidth: "1px",
+    borderStyle: "solid",
+    borderColor: "#ef4444",
+    padding: "6px 8px",
+    borderRadius: "6px",
+    fontSize: "0.7rem",
     textAlign: "center",
     fontWeight: "bold",
-    animation: "fade-in 0.3s ease-out",
-  }
+    animation: "fade-in 0.25s ease-out",
+  },
 };

@@ -1,5 +1,7 @@
 // game/types.ts
 
+export type MapType = "river" | "desert" | "marsh";
+
 export type Biome =
   | "toxic"
   | "barren"
@@ -12,11 +14,8 @@ export type Tile = {
   toxicity: number;   // 0–100
   moisture: number;   // 0–100
   biome: Biome;
-  
-  // NEW: Visual properties
-  // A number between 0 and 1 assigned at creation. 
-  // Used to vary the color (e.g. 0.1 = light grass, 0.9 = dark grass)
-  variation: number; 
+  // Number between 0 and 1 assigned at creation for visual variation
+  variation: number;
 };
 
 export type AnimalType = "herbivore" | "carnivore" | "pollinator";
@@ -25,6 +24,24 @@ export interface Animal {
   id: string;
   x: number;
   y: number;
+  renderX: number;
+  renderY: number;
   type: AnimalType;
   energy: number;
+}
+
+export type TechId =
+  | "efficiency_1"
+  | "radius_1"
+  | "radius_2"
+  | "regen_1"
+  | "capacity_1"
+  | "seeding_1";
+
+export type RandomEventType = "toxic" | "drought";
+
+export interface ActiveEvent {
+  message: string;
+  type: RandomEventType;
+  expiresAt: number;
 }

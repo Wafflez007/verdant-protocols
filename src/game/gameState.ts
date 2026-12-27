@@ -1,14 +1,11 @@
-import { Tile, Animal } from "./types";
+import { Tile, Animal, TechId, ActiveEvent } from "./types";
 import { createGrid } from "./grid";
-import { LEVELS } from "./levels"; 
+import { LEVELS } from "./levels";
+import { loadSavedProgress } from "./storage";
 
-export type TechId = 
-  | "efficiency_1" 
-  | "radius_1" 
-  | "radius_2" 
-  | "regen_1"      
-  | "capacity_1"   
-  | "seeding_1";   
+export type { TechId } from "./types";
+
+const initialSave = loadSavedProgress();
 
 export const gameState: {
   grid: Tile[][];
@@ -16,26 +13,30 @@ export const gameState: {
   animals: Animal[];
   nextAnimalId: number;
   isCompleted: boolean;
+  isPaused: boolean;
+  hasStarted: boolean;
   biomass: number;
+  biomassPerSecond: number;
   unlockedTechs: TechId[];
   timeRemaining: number;
+  levelElapsedSeconds: number;
   sprayEnergy: number;
   currentLevelIndex: number;
+  activeEvent: ActiveEvent | null;
 } = {
-  // Default to Level 0 map
-  grid: createGrid(LEVELS[0].mapType), // Optional: Also sync map type dynamically
+  grid: createGrid(LEVELS[0].mapType),
   isScrubbing: false,
   animals: [],
   nextAnimalId: 1,
   isCompleted: false,
-  biomass: 0,
-  unlockedTechs: [],
-  
-  // 2. USE THE LEVEL CONFIG FOR TIME
-  timeRemaining: LEVELS[0].timeLimit, 
-  
+  isPaused: false,
+  hasStarted: false,
+  biomass: initialSave.biomass,
+  biomassPerSecond: 0,
+  unlockedTechs: [...initialSave.unlockedTechs],
+  timeRemaining: LEVELS[0].timeLimit,
+  levelElapsedSeconds: 0,
   sprayEnergy: 100,
-  
-  // Start at Level 0
   currentLevelIndex: 0,
+  activeEvent: null,
 };

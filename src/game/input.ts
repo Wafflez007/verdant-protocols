@@ -4,19 +4,19 @@ import { GRID_SIZE } from "./grid";
 
 export function canvasToGrid(
   canvas: HTMLCanvasElement,
-  event: MouseEvent
+  event: { clientX: number; clientY: number }
 ) {
   const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) {
+    return { x: 0, y: 0 };
+  }
 
-  // FIX: Calculate the scaling ratio (Visual Size vs Internal Size)
   const scaleX = canvas.width / rect.width;
   const scaleY = canvas.height / rect.height;
 
-  // Apply the scale to the mouse coordinates
   const rawX = ((event.clientX - rect.left) * scaleX) / TILE_SIZE;
   const rawY = ((event.clientY - rect.top) * scaleY) / TILE_SIZE;
 
-  // Clamp values to stay inside the grid
   const x = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor(rawX)));
   const y = Math.max(0, Math.min(GRID_SIZE - 1, Math.floor(rawY)));
 
